@@ -1,16 +1,31 @@
 # Fake News Detection
 
-Fake News Detection in Python
+> **Fork Context:** This project was forked from [nishitpatel01/Fake_News_Detection](https://github.com/nishitpatel01/Fake_News_Detection) as part of a computer systems security course project. The original project implements ML-based fake news detection using Logistic Regression on the LIAR dataset. My contributions focused on identifying and hardening the security vulnerabilities introduced by new feature additions.
 
-In this project, we have used various natural language processing techniques and machine learning algorithms to classify fake news articles using sci-kit libraries from python. 
+## My Contributions
 
+The following were added as part of the security course project:
 
-## Foundational Paper 
-- https://aclanthology.org/D14-1181.pdf
-Kim’s 2014 CNN model is one of the core foundations of modern text classification. The LIAR paper directly compares its results against CNN-based approaches, showing how deep learning can extract patterns in short political statements. Kim’s work demonstrates that models can learn meaningful linguistic features even from short text segments
-## Contemporary Paper
- - https://aclanthology.org/D19-1475.pdf 
-This paper explicitly cites and builds on the LIAR dataset as one of the earliest structured resources for political fact-checking. While LIAR introduced labeled truthfulness and metadata, MultiFC expands this idea to multiple domains and much larger real-world datasets. The authors highlight the need for richer contextual information in fake-news detection, including properties of the source, claim, and speaker, which directly supports our project’s addition of speaker credibility scores.
+- **Input validation and sanitization** — XSS prevention, injection attack prevention, and DoS protection via input size limits (`security.py`)
+- **Secure API key management** — API keys loaded from `.env` via environment variables with validation against placeholder values (`security.py`)
+- **Google Fact Check API integration** — Cross-references claims with professional fact-checkers (PolitiFact, Snopes, FactCheck.org) with secure credential handling (`factcheck_api.py`)
+- **Speaker credibility scoring** — Uses historical LIAR dataset data to assess speaker trustworthiness and adjust prediction confidence
+- **Model retraining script** — Fixed compatibility issue with outdated scikit-learn model (`retrain_model.py`)
+- **Security testing documentation** — See [Security Testing](#security-testing) section below
+
+---
+
+## Overview
+
+This project uses natural language processing techniques and machine learning algorithms to classify fake news articles using scikit-learn.
+
+### Research Context
+
+**Foundational Paper:** [Kim (2014) — Convolutional Neural Networks for Sentence Classification](https://aclanthology.org/D14-1181.pdf)
+Kim’s CNN model is one of the core foundations of modern text classification. The LIAR paper directly compares its results against CNN-based approaches.
+
+**Contemporary Paper:** [Augenstein et al. (2019) — MultiFC: A Real-World Multi-Domain Dataset for Evidence-Based Fact Checking](https://aclanthology.org/D19-1475.pdf)
+This paper builds on the LIAR dataset as one of the earliest structured resources for political fact-checking, highlighting the need for richer contextual information including source, claim, and speaker properties — which directly supports this project’s addition of speaker credibility scores.
 
 ## Getting Started
 
@@ -142,62 +157,25 @@ Below is the learning curves for our candidate models.
   <img width="550" height="450" src="https://github.com/nishitpatel01/Fake_News_Detection/blob/master/images/RF_LCurve.png">
 </p>
 
-### Recent Enhancements (2025)
+### Installing and Running
 
-The following features have been added to improve accuracy and user experience:
+1. Clone this repo:
+   ```
+   git clone https://github.com/mastercell85/Fake_News_Detection.git
+   cd Fake_News_Detection
+   ```
 
-1. **Speaker Credibility Scoring**
-   - Uses historical data from LIAR dataset to score speaker trustworthiness
-   - Adjusts prediction confidence based on speaker's track record
-   - Can flip predictions when speaker history strongly contradicts ML output
+2. Install dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
 
-2. **Google Fact Check API Integration**
-   - Cross-references claims with professional fact-checkers
-   - Near 100% accuracy for previously fact-checked claims
-   - Provides source citations (PolitiFact, Snopes, FactCheck.org, etc.)
+3. Run the prediction tool:
+   ```
+   python prediction.py
+   ```
 
-3. **Keyword Highlighting**
-   - Shows which words influenced the prediction
-   - Explains why the model made its decision
-   - Increases transparency and trust
-
-4. **Model Comparison Mode**
-   - Compare baseline (original) vs enhanced model predictions
-   - See exactly what value the enhancements add
-
-5. **Security Features**
-   - Input validation to prevent XSS and injection attacks
-   - Secure API key handling via environment variables
-   - Protection against oversized inputs (DoS prevention)
-
-### Next steps
-As we can see that our best performing models had an f1 score in the range of 70's. This is due to less number of data that we have used for training purposes and simplicity of our models. For the future implementations, we could introduce some more feature selection methods such as POS tagging, word2vec and topic modeling. In addition, we could also increase the training data size. We will extend this project to implement these techniques in future to increase the accuracy and performance of our models.
-
-
-### Installing and steps to run the software
-
-A step by step series of examples that tell you have to get a development env running
-
-1. The first step would be to clone this repo in a folder in your local machine. To do that you need to run following command in command prompt or in git bash
-```
-$ git clone https://github.com/nishitpatel01/Fake_News_Detection.git
-```
-
-2. This will copy all the data source file, program files and model into your machine.
-
-3.
-   - If you have chosen to install anaconda then follow below instructions
-     - After all the files are saved in a folder in your machine. If you chosen to install anaconda from the steps given in 	               ```Prerequisites``` sections then open the anaconda prompt, change the directory to the folder where this project is saved in     your machine and type below command and press enter.
-	```
-	cd C:/your cloned project folder path goes here/
-	```
-     - Once you are inside the directory call the ```prediction.py``` file, To do this, run below command in anaconda prompt.
-	```
-	python prediction.py
-	```
-     - After hitting the enter, program will ask for an input which will be a piece of information or a news headline that you 	    	   want to verify. Once you paste or type news headline, then press enter.
-
-     - Once you hit the enter, program will take user input (news headline) and will be used by model to classify in one of  categories of "True" and "False". Along with classifying the news headline, model will also provide a probability of truth associated with it.
+4. Enter a news headline when prompted. The model will classify it as "True" or "False" with a probability score.
 
 ### Operating Modes
 
@@ -211,64 +189,14 @@ Type `mode` during runtime to switch between modes.
 
 ### Commands
 
-- `quit` - Exit the program
-- `mode` - Change operating mode
-- `speakers` - List sample speakers in the database with their credibility scores
+- `quit` — Exit the program
+- `mode` — Change operating mode
+- `speakers` — List sample speakers in the database with their credibility scores
 
 ### Security Testing
 
 To verify the security module is working, try these inputs:
-- `<script>alert('xss')</script>` - Should be rejected (XSS attempt)
-- `ab` - Should be rejected (too short)
-- `The president announced new policies` - Should work normally
-
-4.  If you have chosen to install python (and did not set up PATH variable for it) then follow below instructions:
-    - After you clone the project in a folder in your machine. Open command prompt and change the directory to project directory by running below command.
-    ```
-    cd C:/your cloned project folder path goes here/
-    ```
-    - Locate ```python.exe``` in your machine. you can search this in window explorer search bar. 
-    - Once you locate the ```python.exe``` path, you need to write whole path of it and then entire path of project folder with ```prediction.py``` at the end. For example if your ```python.exe``` is located at ```c:/Python36/python.exe``` and project folder is at ```c:/users/user_name/desktop/fake_news_detection/```, then your command to run program will be as below:
-    ```
-    c:/Python36/python.exe C:/users/user_name/desktop/fake_news_detection/prediction.py
-    ```
-    - After hitting the enter, program will ask for an input which will be a piece of information or a news headline that you 	    	   want to verify. Once you paste or type news headline, then press enter.
-
-    - Once you hit the enter, program will take user input (news headline) and will be used by model to classify in one of  categories of "True" and "False". Along with classifying the news headline, model will also provide a probability of truth associated with it. It might take few seconds for model to classify the given statement so wait for it.
-
-5.  If you have chosen to install python (and already setup PATH variable for ```python.exe```) then follow instructions:
-    - Open the command prompt and change the directory to project folder as mentioned in above by running below command
-    ```
-    cd C:/your cloned project folder path goes here/
-    ```
-    - run below command
-    ```
-    python.exe C:/your cloned project folder path goes here/
-    ```
-    - After hitting the enter, program will ask for an input which will be a piece of information or a news headline that you 	    	   want to verify. Once you paste or type news headline, then press enter.
-
-    - Once you hit the enter, program will take user input (news headline) and will be used by model to classify in one of  categories of "True" and "False". Along with classifying the news headline, model will also provide a probability of truth associated with it.
-
-### Operating Modes
-
-When running `prediction.py`, you can choose between three modes:
-
-1. **Comparison Mode** (default): Shows both baseline and enhanced model results side-by-side
-2. **Enhanced Mode**: New model with keywords, speaker credibility, and fact-check API
-3. **Baseline Mode**: Original simple prediction output
-
-Type `mode` during runtime to switch between modes.
-
-### Commands
-
-- `quit` - Exit the program
-- `mode` - Change operating mode
-- `speakers` - List sample speakers in the database with their credibility scores
-
-### Security Testing
-
-To verify the security module is working, try these inputs:
-- `<script>alert('xss')</script>` - Should be rejected (XSS attempt)
-- `ab` - Should be rejected (too short)
-- `The president announced new policies` - Should work normally
+- `<script>alert('xss')</script>` — Should be rejected (XSS attempt)
+- `ab` — Should be rejected (too short)
+- `The president announced new policies` — Should work normally
 
